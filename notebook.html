@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Diary</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      text-align: center;
+      padding: 20px;
+    }
+    textarea {
+      width: 80%;
+      height: 100px;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 10px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .note {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px auto;
+      width: 80%;
+      border-radius: 5px;
+      text-align: left;
+      position: relative;
+    }
+    .deleteBtn {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: #ff4b4b;
+      border: none;
+      color: white;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .deleteBtn:hover {
+      background: #d12e2e;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>My Diary</h2>
+  <textarea id="note" placeholder="Write  here..."></textarea><br>
+  <button onclick="saveNote()">Save Note</button>
+  <button onclick="showNotes()">Show Notes</button>
+
+  <h3>My Notes </h3>
+  <div id="notes"></div>
+
+  <script>
+    // Function to save a note
+    function saveNote() {
+      let noteText = document.getElementById("note").value;
+      if (noteText === "") {
+        alert("Please write something!");
+        return;
+      }
+      let notes = localStorage.getItem("notes");
+      if (notes == null) {
+        notes = [];
+      } else {
+        notes = JSON.parse(notes);
+      }
+      notes.push(noteText);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      document.getElementById("note").value = "";
+      alert("Note saved ");
+      showNotes();
+    }
+
+    // Function to show all notes
+    function showNotes() {
+      let notes = localStorage.getItem("notes");
+      if (notes == null) {
+        document.getElementById("notes").innerHTML = "No notes found!";
+        return;
+      }
+      notes = JSON.parse(notes);
+      let html = "";
+      for (let i = 0; i < notes.length; i++) {
+        html += `
+          <div class='note'>
+            ${i + 1}. ${notes[i]}
+            <button class='deleteBtn' onclick='deleteNote(${i})'>Delete</button>
+          </div>
+        `;
+      }
+      document.getElementById("notes").innerHTML = html;
+    }
+
+    // Function to delete a note
+    
+    function deleteNote(index) {
+      let notes = JSON.parse(localStorage.getItem("notes"));
+      notes.splice(index, 1); // remove one note
+      localStorage.setItem("notes", JSON.stringify(notes)); // save updated list
+      showNotes(); // refresh display
+    }
+
+    // Show notes when page opens
+    showNotes();
+  </script>
+
+</body>
+</html>
